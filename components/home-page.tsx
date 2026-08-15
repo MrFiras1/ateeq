@@ -4,23 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Baby,
   BadgeCheck,
-  Bike,
-  Blocks,
-  BookOpenCheck,
   Box,
-  Gamepad2,
-  Gift,
-  Headphones,
-  Laptop,
   PackageCheck,
   RotateCcw,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   Truck,
-  Watch,
 } from "lucide-react";
 import {
   dealProducts,
@@ -32,14 +22,21 @@ import { ProductRail, SectionHeading } from "@/components/store-ui";
 import { useStore } from "@/components/store-provider";
 
 const categoryTiles = [
-  { label: "Smartphones", labelAr: "الهواتف الذكية", href: "/category/mobiles", icon: Smartphone, tone: "blue" },
-  { label: "Laptops", labelAr: "أجهزة اللابتوب", href: "/category/electronics", icon: Laptop, tone: "mint" },
-  { label: "Audio", labelAr: "الصوتيات", href: "/search?q=audio", icon: Headphones, tone: "orange" },
-  { label: "Wearables", labelAr: "الأجهزة القابلة للارتداء", href: "/search?q=wearables", icon: Watch, tone: "lavender" },
-  { label: "Gaming", labelAr: "الألعاب الإلكترونية", href: "/search?q=gaming", icon: Gamepad2, tone: "navy" },
-  { label: "Building sets", labelAr: "مجموعات التركيب", href: "/search?q=building", icon: Blocks, tone: "yellow" },
-  { label: "Early years", labelAr: "السنوات الأولى", href: "/search?q=early", icon: Baby, tone: "pink" },
-  { label: "Outdoor play", labelAr: "ألعاب الهواء الطلق", href: "/search?q=outdoor", icon: Bike, tone: "green" },
+  { label: "Smartphones", labelAr: "الهواتف الذكية", href: "/category/mobiles", image: "/category-images/smartphones.jpg", alt: "Smartphones arranged for comparison", altAr: "مجموعة هواتف ذكية للمقارنة", tone: "blue" },
+  { label: "Laptops", labelAr: "أجهزة اللابتوب", href: "/category/electronics", image: "/category-images/laptops.jpg", alt: "Modern laptop workspace", altAr: "مساحة عمل حديثة مع لابتوب", tone: "mint" },
+  { label: "Audio", labelAr: "الصوتيات", href: "/search?q=audio", image: "/category-images/audio.jpg", alt: "Premium wireless headphones", altAr: "سماعات لاسلكية مميزة", tone: "orange" },
+  { label: "Wearables", labelAr: "الأجهزة القابلة للارتداء", href: "/search?q=wearables", image: "/category-images/wearables.jpg", alt: "Smartwatch on a blue surface", altAr: "ساعة ذكية على سطح أزرق", tone: "lavender" },
+  { label: "Gaming", labelAr: "الألعاب الإلكترونية", href: "/search?q=gaming", image: "/category-images/gaming.jpg", alt: "Close-up gaming controller", altAr: "وحدة تحكم ألعاب عن قرب", tone: "navy" },
+  { label: "Building sets", labelAr: "مجموعات التركيب", href: "/search?q=building", image: "/category-images/building-sets.jpg", alt: "Colorful building blocks", altAr: "مكعبات تركيب ملونة", tone: "yellow" },
+  { label: "Early years", labelAr: "السنوات الأولى", href: "/search?q=early", image: "/category-images/early-years.jpg", alt: "Child playing with toy cars", altAr: "طفل يلعب بسيارات صغيرة", tone: "pink" },
+  { label: "Outdoor play", labelAr: "ألعاب الهواء الطلق", href: "/search?q=outdoor", image: "/category-images/outdoor-play.jpg", alt: "Child riding a bicycle", altAr: "طفل يقود دراجة", tone: "green" },
+];
+
+const ageOptions = [
+  { age: "0–2", label: "First discoveries", labelAr: "الاكتشافات الأولى", image: "/category-images/early-years.jpg" },
+  { age: "3–5", label: "Imagine & create", labelAr: "تخيّل وابتكر", image: "/category-images/building-sets.jpg" },
+  { age: "6–8", label: "Build new skills", labelAr: "نمِّ مهارات جديدة", image: "/category-images/outdoor-play.jpg" },
+  { age: "9+", label: "Bigger challenges", labelAr: "تحديات أكبر", image: "/category-images/gaming.jpg" },
 ];
 
 const needCards = [
@@ -127,11 +124,11 @@ export function HomePage() {
             />
           </div>
           <Link href="/product/lego-classic-creative-box" className="hero-mini-card hero-mini-toy">
-            <Blocks size={24} />
+            <span className="hero-mini-image"><Image src="/category-images/building-sets.jpg" alt="" fill sizes="42px" /></span>
             <span><small>{tr("Creative pick", "اختيار إبداعي")}</small><b>{tr("790-piece LEGO box", "صندوق ليغو من 790 قطعة")}</b></span>
           </Link>
           <Link href="/product/sony-wh-1000xm5" className="hero-mini-card hero-mini-audio">
-            <Headphones size={24} />
+            <span className="hero-mini-image"><Image src="/category-images/audio.jpg" alt="" fill sizes="42px" /></span>
             <span><small>{tr("Quiet, upgraded", "هدوء بتجربة أفضل")}</small><b>{tr("Sony XM5", "سوني XM5")}</b></span>
           </Link>
         </div>
@@ -153,16 +150,15 @@ export function HomePage() {
           copy={tr("Jump straight to the things your family needs today.", "انتقل مباشرةً إلى ما تحتاجه عائلتك اليوم.")}
         />
         <div className="category-scroller">
-          {categoryTiles.map((item) => {
-            const Icon = item.icon;
-            return (
+          {categoryTiles.map((item) => (
               <Link href={item.href} className={`category-tile tone-${item.tone}`} key={item.label}>
-                <span><Icon size={28} strokeWidth={1.8} /></span>
+                <span className="category-photo">
+                  <Image src={item.image} alt={tr(item.alt, item.altAr)} fill sizes="(max-width: 680px) 42vw, 180px" />
+                </span>
                 <b>{tr(item.label, item.labelAr)}</b>
                 <small>{tr("Explore", "استكشف")} <ArrowRight size={13} /></small>
               </Link>
-            );
-          })}
+          ))}
         </div>
       </section>
 
@@ -236,21 +232,13 @@ export function HomePage() {
           </Link>
         </div>
         <div className="age-options">
-          {[
-            ["0–2", "First discoveries", "الاكتشافات الأولى", Baby],
-            ["3–5", "Imagine & create", "تخيّل وابتكر", Gift],
-            ["6–8", "Build new skills", "نمِّ مهارات جديدة", BookOpenCheck],
-            ["9+", "Bigger challenges", "تحديات أكبر", Gamepad2],
-          ].map(([age, label, labelAr, Icon]) => {
-            const AgeIcon = Icon as typeof Baby;
-            return (
-              <Link href={`/search?q=age-${age}`} key={String(age)}>
-                <AgeIcon size={22} />
-                <span><b>{tr(`${String(age)} yrs`, `${String(age)} سنوات`)}</b><small>{tr(String(label), String(labelAr))}</small></span>
+          {ageOptions.map((option) => (
+              <Link href={`/search?q=age-${option.age}`} key={option.age}>
+                <span className="age-thumb"><Image src={option.image} alt="" fill sizes="48px" /></span>
+                <span><b>{tr(`${option.age} yrs`, `${option.age} سنوات`)}</b><small>{tr(option.label, option.labelAr)}</small></span>
                 <ArrowRight size={16} />
               </Link>
-            );
-          })}
+          ))}
         </div>
       </section>
     </main>

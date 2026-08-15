@@ -20,6 +20,8 @@ The repository now contains a complete, navigable storefront demo rather than a 
 - Browser-local cart, quantity, wishlist, comparison, language-direction, and toast state. Demo state persists with `localStorage`; no account, payment, or personal checkout data is transmitted.
 - Persistent light/dark appearance with system-preference fallback, a pre-paint theme initializer, accessible controls in the header and mobile drawer, and dark tokens for every store, form, shopping, support, and policy surface.
 - Complete English/Arabic storefront copy across the global shell, home, catalog, product data, search, cart, wishlist, compare, checkout, account, support, tracking, About, policies, error states, notifications, form labels, and assistive text. Arabic mode applies RTL layout, Arabic typography, localized product/specification text, localized Saudi Riyal formatting, mirrored directional icons, and saved language preference.
+- Photo-led discovery replaces decorative category pictograms with reviewed real-world Unsplash photography for smartphones, laptops, audio, wearables, gaming, building sets, early-years play, and outdoor play. Functional interface icons remain where they improve recognition and accessibility.
+- A reduced-motion-aware scroll system now reveals headings, trust points, category photos, product cards, offer blocks, need cards, age guidance, and route-specific content with staggered fade, scale, and direction-aware slide motion. The home page receives the richest choreography, while catalog, product, shopping, checkout, support, account, About, and policy pages use a quieter version of the same motion language.
 - Optimized `next/image` usage with a restricted Unsplash host pattern, locally extracted Ateeq logo asset, responsive image sizes, SEO metadata, and real web-sourced photography throughout, including the social preview.
 
 ### Demo route map
@@ -637,6 +639,17 @@ Durations are planning ranges, not delivery commitments; provider integration an
 10. FATOORA applicability/provider, privacy owner, and Saudi legal/compliance approver.
 
 ## 18. Reference standards and research
+
+### Web photography used in the storefront
+
+- [Smartphones — Daniel Romero / Unsplash](https://unsplash.com/photos/TK8_T5NHpwM)
+- [Laptop workspace — Lasse Jensen / Unsplash](https://unsplash.com/photos/fSSO5U_iwzk)
+- [Audio — Amanz / Unsplash](https://unsplash.com/photos/GIaHqf-BgwA)
+- [Wearables — Jay Openiano / Unsplash](https://unsplash.com/photos/4p4yakZfnuA)
+- [Gaming — Adrian Regeci / Unsplash](https://unsplash.com/photos/KhwnoIJbdEA)
+- [Building sets — CGabriel / Unsplash](https://unsplash.com/photos/NGC14MIxTEw)
+- [Early-years play — Sandy Millar / Unsplash](https://unsplash.com/photos/nuS2GDpCDoI)
+- [Outdoor play — Maxim Tolchinskiy / Unsplash](https://unsplash.com/photos/aLVuJygWt3M)
 
 - [Baymard: Mobile e-commerce UX](https://baymard.com/blog/mobile-ux-ecommerce)
 - [Baymard: Mobile navigation](https://baymard.com/blog/main-navigation-product-categories)

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Noto_Sans_Arabic } from "next/font/google";
 import { MobileBottomNav, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { StoreProvider } from "@/components/store-provider";
+import { ScrollEffects } from "@/components/scroll-effects";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${geist.variable} ${notoArabic.variable}`}>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <StoreProvider>
+          <ScrollEffects />
           <SiteHeader />
           <div className="site-content">{children}</div>
           <SiteFooter />

@@ -8,7 +8,10 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const notoArabic = Noto_Sans_Arabic({ variable: "--font-arabic", subsets: ["arabic"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://ateeq-tech-play.example"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      "https://ateeq-tech-play-store.norpek24.chatgpt.site",
+  ),
   title: {
     default: "Ateeq Tech & Play | Mobiles, Electronics & Toys",
     template: "%s | Ateeq Tech & Play",

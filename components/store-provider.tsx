@@ -10,8 +10,9 @@ import {
 } from "react";
 import { Check, X } from "lucide-react";
 import { getProduct } from "@/lib/catalog";
+import type { Language } from "@/lib/i18n";
 
-type Language = "en" | "ar";
+type Theme = "light" | "dark";
 type CartMap = Record<string, number>;
 
 type StoreContextValue = {
@@ -20,6 +21,7 @@ type StoreContextValue = {
   wishlist: string[];
   compare: string[];
   language: Language;
+  theme: Theme;
   addToCart: (slug: string, quantity?: number) => void;
   updateQuantity: (slug: string, quantity: number) => void;
   removeFromCart: (slug: string) => void;
@@ -27,6 +29,8 @@ type StoreContextValue = {
   toggleWishlist: (slug: string) => void;
   toggleCompare: (slug: string) => void;
   toggleLanguage: () => void;
+  toggleTheme: () => void;
+  tr: (english: string, arabic: string) => string;
   notify: (message: string) => void;
 };
 
@@ -38,6 +42,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [compare, setCompare] = useState<string[]>([]);
   const [language, setLanguage] = useState<Language>("en");
+  const [theme, setTheme] = useState<Theme>("light");
   const [hydrated, setHydrated] = useState(false);
   const [toast, setToast] = useState<{ message: string; id: number } | null>(
     null,
@@ -55,11 +60,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             wishlist?: string[];
             compare?: string[];
             language?: Language;
+            theme?: Theme;
           };
           setCart(parsed.cart ?? {});
           setWishlist(parsed.wishlist ?? []);
           setCompare(parsed.compare ?? []);
           setLanguage(parsed.language ?? "en");
+          setTheme(
+            parsed.theme ??
+              (window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"),
+          );
+        } else {
+          setTheme(
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light",
+          );
         }
       } catch {
         // A blocked or invalid local store should never stop the shopping demo.
@@ -75,14 +93,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     window.localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ cart, wishlist, compare, language }),
+      JSON.stringify({ cart, wishlist, compare, language, theme }),
     );
-  }, [cart, wishlist, compare, language, hydrated]);
+  }, [cart, wishlist, compare, language, theme, hydrated]);
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  }, [language]);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  }, [language, theme]);
+
+  const tr = useCallback(
+    (english: string, arabic: string) =>
+      language === "ar" ? arabic : english,
+    [language],
+  );
 
   const notify = useCallback((message: string) => {
     setToast({ message, id: Date.now() });
@@ -100,9 +126,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ...current,
         [slug]: (current[slug] ?? 0) + quantity,
       }));
-      notify(`${getProduct(slug)?.name ?? "Item"} added to cart`);
+      const product = getProduct(slug);
+      notify(
+        language === "ar"
+          ? `تمت إضافة ${product?.arabicName ?? "المنتج"} إلى السلة`
+          : `${product?.name ?? "Item"} added to cart`,
+      );
     },
-    [notify],
+    [language, notify],
   );
 
   const updateQuantity = useCallback((slug: string, quantity: number) => {
@@ -123,9 +154,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         delete next[slug];
         return next;
       });
-      notify("Item removed from cart");
+      notify(tr("Item removed from cart", "تمت إزالة المنتج من السلة"));
     },
-    [notify],
+    [notify, tr],
   );
 
   const clearCart = useCallback(() => setCart({}), []);
@@ -134,31 +165,40 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (slug: string) => {
       setWishlist((current) => {
         const exists = current.includes(slug);
-        notify(exists ? "Removed from wishlist" : "Saved to wishlist");
+        notify(
+          exists
+            ? tr("Removed from wishlist", "تمت الإزالة من المفضلة")
+            : tr("Saved to wishlist", "تم الحفظ في المفضلة"),
+        );
         return exists
           ? current.filter((item) => item !== slug)
           : [...current, slug];
       });
     },
-    [notify],
+    [notify, tr],
   );
 
   const toggleCompare = useCallback(
     (slug: string) => {
       setCompare((current) => {
         if (current.includes(slug)) {
-          notify("Removed from compare");
+          notify(tr("Removed from compare", "تمت الإزالة من المقارنة"));
           return current.filter((item) => item !== slug);
         }
         if (current.length >= 3) {
-          notify("You can compare up to 3 products");
+          notify(
+            tr(
+              "You can compare up to 3 products",
+              "يمكنك مقارنة 3 منتجات كحد أقصى",
+            ),
+          );
           return current;
         }
-        notify("Added to compare");
+        notify(tr("Added to compare", "تمت الإضافة إلى المقارنة"));
         return [...current, slug];
       });
     },
-    [notify],
+    [notify, tr],
   );
 
   const value = useMemo(
@@ -168,6 +208,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       wishlist,
       compare,
       language,
+      theme,
       addToCart,
       updateQuantity,
       removeFromCart,
@@ -175,6 +216,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toggleWishlist,
       toggleCompare,
       toggleLanguage: () => setLanguage((value) => (value === "en" ? "ar" : "en")),
+      toggleTheme: () => setTheme((value) => (value === "light" ? "dark" : "light")),
+      tr,
       notify,
     }),
     [
@@ -182,12 +225,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       wishlist,
       compare,
       language,
+      theme,
       addToCart,
       updateQuantity,
       removeFromCart,
       clearCart,
       toggleWishlist,
       toggleCompare,
+      tr,
       notify,
     ],
   );
@@ -203,7 +248,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           <span>{toast.message}</span>
           <button
             type="button"
-            aria-label="Dismiss notification"
+            aria-label={tr("Dismiss notification", "إغلاق الإشعار")}
             onClick={() => setToast(null)}
           >
             <X size={16} />

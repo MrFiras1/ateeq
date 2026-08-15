@@ -1059,3 +1059,192 @@ html[dir="rtl"] .tracking-timeline > div:not(:last-child)::after { inset: 34px 1
   .search-page-form .button { width: 44px; padding: 0; font-size: 0; }
   .search-page-form .button::after { content: "→"; font-size: 1rem; }
 }
+
+/* Persistent theme and bidirectional polish */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --blue: #67adf5;
+  --blue-dark: #3c8ee5;
+  --blue-soft: #173754;
+  --navy: #07182b;
+  --navy-2: #102d4c;
+  --coral: #ff756c;
+  --coral-dark: #d9564e;
+  --coral-soft: #3b2529;
+  --ink: #edf4fc;
+  --muted: #aab8c8;
+  --line: #304159;
+  --surface: #12243a;
+  --background: #081522;
+  --green: #63d5a1;
+  --yellow: #ffd66f;
+  --shadow-sm: 0 8px 24px rgba(0, 0, 0, .25);
+  --shadow-md: 0 18px 48px rgba(0, 0, 0, .36);
+}
+
+body,
+.site-header,
+.mobile-bottom-nav,
+.mobile-drawer,
+.filter-drawer {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+html[dir="rtl"] .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[dir="rtl"] .brand,
+html[dir="rtl"] .payment-badges,
+html[dir="rtl"] .sku,
+html[dir="rtl"] .tamara-mark {
+  direction: ltr;
+}
+
+html[dir="rtl"] .lucide-arrow-right,
+html[dir="rtl"] .lucide-arrow-left,
+html[dir="rtl"] .lucide-chevron-right {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] input,
+html[dir="rtl"] select {
+  text-align: right;
+}
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .mobile-bottom-nav {
+  background: rgba(10, 25, 41, .97);
+  border-color: var(--line);
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .28);
+}
+
+html[data-theme="dark"] .brand-copy strong { color: var(--ink); }
+html[data-theme="dark"] .action-count { border-color: #0a1929; }
+html[data-theme="dark"] .mobile-bottom-nav a { color: #91a1b4; }
+html[data-theme="dark"] .mobile-drawer,
+html[data-theme="dark"] .filter-drawer,
+html[data-theme="dark"] .filter-drawer-actions { background: #0e2034; }
+html[data-theme="dark"] .drawer-location { color: var(--ink); }
+
+html[data-theme="dark"] .button-primary {
+  color: #fff;
+  background: #176dcc;
+  box-shadow: 0 7px 18px rgba(0, 72, 154, .35);
+}
+html[data-theme="dark"] .button-primary:hover { background: #0f5fb8; }
+html[data-theme="dark"] .button-secondary,
+html[data-theme="dark"] .catalog-quick-links button,
+html[data-theme="dark"] .mobile-filter-button,
+html[data-theme="dark"] .sort-select,
+html[data-theme="dark"] .view-toggle,
+html[data-theme="dark"] .option-buttons button,
+html[data-theme="dark"] .color-options button,
+html[data-theme="dark"] .quantity-stepper,
+html[data-theme="dark"] .fulfilment-options button,
+html[data-theme="dark"] .delivery-options > button,
+html[data-theme="dark"] .payment-options > button {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] :is(
+  .product-card,
+  .inline-empty,
+  .page-intro-light,
+  .search-page-form,
+  .spec-table,
+  .saved-card,
+  .order-summary,
+  .compare-table,
+  .checkout-panel,
+  .checkout-summary,
+  .offer-coupons > div,
+  .brand-directory button,
+  .brand-coming-soon,
+  .help-search,
+  .help-shortcuts a,
+  .no-faqs,
+  .track-card,
+  .tracking-result,
+  .auth-card,
+  .success-order-card,
+  .about-stat-grid > span,
+  .values-grid > div,
+  .policy-layout header small,
+  .policy-layout article
+) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] :is(
+  .product-image-wrap,
+  .gallery-thumbs button,
+  .gallery-main,
+  .saved-image,
+  .cart-row-image,
+  .compare-image,
+  .checkout-item-image,
+  .loading-hero,
+  .loading-grid > span,
+  .loading-product > span
+) { background: #1a2d43; }
+
+html[data-theme="dark"] :is(.product-badge, .product-detail-badge) {
+  color: #ffaaa4;
+  background: #26384d;
+}
+html[data-theme="dark"] :is(.heart-button, .gallery-heart, .compare-product > button:first-child) {
+  color: var(--ink);
+  background: rgba(23, 43, 65, .94);
+}
+html[data-theme="dark"] .compare-button { background: #172a40; }
+html[data-theme="dark"] .trust-strip { background: #0f2135; }
+html[data-theme="dark"] .deal-window { color: var(--ink); background: #18304a; }
+html[data-theme="dark"] .need-sand { color: var(--ink); background: #303027; }
+html[data-theme="dark"] .need-peach { color: var(--ink); background: #3a292c; }
+html[data-theme="dark"] .need-sky { color: var(--ink); background: #17334e; }
+html[data-theme="dark"] .brand-products,
+html[data-theme="dark"] .values-section { background: #0d1d30; }
+
+html[data-theme="dark"] .payment-callout { background: #28253d; }
+html[data-theme="dark"] .age-safety-note { color: #f6d778; background: #39331f; }
+html[data-theme="dark"] .cart-delivery-banner,
+html[data-theme="dark"] .checkout-heading > span { color: var(--green); background: #153b32; }
+html[data-theme="dark"] .tracking-support,
+html[data-theme="dark"] .phone-field b,
+html[data-theme="dark"] .auth-tabs,
+html[data-theme="dark"] .compare-label,
+html[data-theme="dark"] .summary-payments span { background: #192b40; }
+html[data-theme="dark"] .auth-tabs button.active { background: #29415b; }
+html[data-theme="dark"] .tracking-timeline > div > span,
+html[data-theme="dark"] .checkout-progress li > span,
+html[data-theme="dark"] .success-route > span { background: var(--surface); }
+
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .newsletter input {
+  color: var(--ink);
+  background: #0c1d30;
+  border-color: #40516a;
+}
+html[data-theme="dark"] .newsletter form { background: #0c1d30; }
+html[data-theme="dark"] .desktop-search { background: #13263a; }
+html[data-theme="dark"] .desktop-search:focus-within { background: #172d45; }
+html[data-theme="dark"] input::placeholder { color: #7f8fa2; opacity: 1; }
+
+html[data-theme="dark"] .store-visit > div:last-child {
+  color: var(--ink);
+  background: #173754;
+}
+html[data-theme="dark"] .store-visit > div:last-child small { color: var(--muted); }
+
+html[data-theme="dark"] .button-light,
+html[data-theme="dark"] .offer-rules a,
+html[data-theme="dark"] .payment-badges span {
+  color: #0d2340;
+  background: #f7fbff;
+}

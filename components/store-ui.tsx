@@ -13,6 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { Product, formatPrice } from "@/lib/catalog";
+import { catalogText, productName } from "@/lib/i18n";
 import { useStore } from "@/components/store-provider";
 
 export function Price({
@@ -24,17 +25,26 @@ export function Price({
   oldPrice?: number;
   size?: "default" | "large";
 }) {
+  const { language } = useStore();
+  const locale = language === "ar" ? "ar-SA" : "en-SA";
   return (
     <div className={`price ${size === "large" ? "price-large" : ""}`}>
-      <strong>{formatPrice(price)}</strong>
-      {oldPrice ? <del>{formatPrice(oldPrice)}</del> : null}
+      <strong>{formatPrice(price, locale)}</strong>
+      {oldPrice ? <del>{formatPrice(oldPrice, locale)}</del> : null}
     </div>
   );
 }
 
 export function Rating({ product }: { product: Product }) {
+  const { tr } = useStore();
   return (
-    <span className="rating" aria-label={`${product.rating} out of 5 stars`}>
+    <span
+      className="rating"
+      aria-label={tr(
+        `${product.rating} out of 5 stars`,
+        `${product.rating} من 5 نجوم`,
+      )}
+    >
       <Star size={14} fill="currentColor" aria-hidden="true" />
       <b>{product.rating}</b>
       <span>({product.reviews})</span>
@@ -57,6 +67,8 @@ export function ProductCard({
     toggleWishlist,
     compare,
     toggleCompare,
+    language,
+    tr,
   } = useStore();
   const saved = wishlist.includes(product.slug);
   const comparing = compare.includes(product.slug);
@@ -64,22 +76,27 @@ export function ProductCard({
   return (
     <article className={`product-card ${compact ? "product-card-compact" : ""}`}>
       <div className="product-image-wrap">
-        <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`}>
+        <Link
+          href={`/product/${product.slug}`}
+          aria-label={tr(`View ${product.name}`, `عرض ${product.arabicName}`)}
+        >
           <Image
             src={product.image}
-            alt={product.name}
+            alt={productName(product, language)}
             fill
             sizes="(max-width: 520px) 46vw, (max-width: 1024px) 31vw, 260px"
             className="product-image"
             priority={priority}
           />
         </Link>
-        {product.badge ? <span className="product-badge">{product.badge}</span> : null}
+        {product.badge ? <span className="product-badge">{catalogText(product.badge, language)}</span> : null}
         <button
           type="button"
           className={`heart-button ${saved ? "saved" : ""}`}
           onClick={() => toggleWishlist(product.slug)}
-          aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={saved
+            ? tr("Remove from wishlist", "إزالة من المفضلة")
+            : tr("Add to wishlist", "إضافة إلى المفضلة")}
         >
           <Heart size={19} fill={saved ? "currentColor" : "none"} />
         </button>
@@ -87,13 +104,18 @@ export function ProductCard({
       <div className="product-card-body">
         <span className="product-brand">{product.brand}</span>
         <Link href={`/product/${product.slug}`} className="product-name">
-          {product.name}
+          {productName(product, language)}
         </Link>
         <Rating product={product} />
         <Price price={product.price} oldPrice={product.oldPrice} />
-        <span className="split-pay">or 4 payments from {formatPrice(product.price / 4)}</span>
+        <span className="split-pay">
+          {tr(
+            `or 4 payments from ${formatPrice(product.price / 4, "en-SA")}`,
+            `أو 4 دفعات تبدأ من ${formatPrice(product.price / 4, "ar-SA")}`,
+          )}
+        </span>
         <span className="delivery-copy">
-          <BadgeCheck size={14} /> {product.delivery}
+          <BadgeCheck size={14} /> {catalogText(product.delivery, language)}
         </span>
         <div className="product-card-actions">
           <button
@@ -102,13 +124,15 @@ export function ProductCard({
             onClick={() => addToCart(product.slug)}
           >
             <ShoppingBag size={17} />
-            <span>Add to cart</span>
+            <span>{tr("Add to cart", "أضف إلى السلة")}</span>
           </button>
           <button
             type="button"
             className={`compare-button ${comparing ? "active" : ""}`}
             onClick={() => toggleCompare(product.slug)}
-            aria-label={comparing ? "Remove from compare" : "Add to compare"}
+            aria-label={comparing
+              ? tr("Remove from compare", "إزالة من المقارنة")
+              : tr("Add to compare", "إضافة إلى المقارنة")}
           >
             <BarChart3 size={18} />
           </button>
@@ -131,6 +155,8 @@ export function SectionHeading({
   href?: string;
   linkLabel?: string;
 }) {
+  const { tr } = useStore();
+  const finalLinkLabel = linkLabel === "View all" ? tr("View all", "عرض الكل") : linkLabel;
   return (
     <div className="section-heading">
       <div>
@@ -140,7 +166,7 @@ export function SectionHeading({
       </div>
       {href ? (
         <Link href={href} className="text-link">
-          {linkLabel} <ArrowRight size={17} />
+          {finalLinkLabel} <ArrowRight size={17} />
         </Link>
       ) : null}
     </div>
@@ -162,9 +188,10 @@ export function Breadcrumbs({
 }: {
   items: { label: string; href?: string }[];
 }) {
+  const { tr } = useStore();
   return (
-    <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <Link href="/">Home</Link>
+    <nav className="breadcrumbs" aria-label={tr("Breadcrumb", "مسار التنقل")}>
+      <Link href="/">{tr("Home", "الرئيسية")}</Link>
       {items.map((item, index) => (
         <span key={`${item.label}-${index}`}>
           <ChevronRight size={14} aria-hidden="true" />
@@ -186,6 +213,8 @@ export function EmptyState({
   action?: string;
   href?: string;
 }) {
+  const { tr } = useStore();
+  const finalAction = action === "Start shopping" ? tr("Start shopping", "ابدأ التسوق") : action;
   return (
     <div className="empty-state">
       <span className="empty-icon">
@@ -194,7 +223,7 @@ export function EmptyState({
       <h1>{title}</h1>
       <p>{copy}</p>
       <Link href={href} className="button button-primary">
-        {action} <ArrowRight size={18} />
+        {finalAction} <ArrowRight size={18} />
       </Link>
     </div>
   );

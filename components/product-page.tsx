@@ -19,7 +19,8 @@ import {
   Store,
   Truck,
 } from "lucide-react";
-import { Product, formatPrice } from "@/lib/catalog";
+import { Product, categoryDetails, formatPrice } from "@/lib/catalog";
+import { catalogText, productName } from "@/lib/i18n";
 import { useStore } from "@/components/store-provider";
 import {
   Breadcrumbs,
@@ -41,6 +42,8 @@ export function ProductPage({
     toggleWishlist,
     compare,
     toggleCompare,
+    language,
+    tr,
   } = useStore();
   const [activeImage, setActiveImage] = useState(product.image);
   const [selectedOption, setSelectedOption] = useState(product.options?.[0] ?? "Standard");
@@ -49,6 +52,9 @@ export function ProductPage({
   const [openInfo, setOpenInfo] = useState("delivery");
   const saved = wishlist.includes(product.slug);
   const comparing = compare.includes(product.slug);
+  const displayName = productName(product, language);
+  const secondaryName = language === "ar" ? product.name : product.arabicName;
+  const category = categoryDetails[product.category];
 
   return (
     <main>
@@ -56,10 +62,10 @@ export function ProductPage({
         <Breadcrumbs
           items={[
             {
-              label: product.category[0].toUpperCase() + product.category.slice(1),
+              label: tr(category.name, category.arabicName),
               href: `/category/${product.category}`,
             },
-            { label: product.name },
+            { label: displayName },
           ]}
         />
       </div>
@@ -73,17 +79,17 @@ export function ProductPage({
                 className={activeImage === image ? "active" : ""}
                 onClick={() => setActiveImage(image)}
                 key={image}
-                aria-label={`View product image ${index + 1}`}
+                aria-label={tr(`View product image ${index + 1}`, `عرض صورة المنتج ${index + 1}`)}
               >
                 <Image src={image} alt="" fill sizes="72px" />
               </button>
             ))}
           </div>
           <div className="gallery-main">
-            {product.badge ? <span className="product-detail-badge">{product.badge}</span> : null}
+            {product.badge ? <span className="product-detail-badge">{catalogText(product.badge, language)}</span> : null}
             <Image
               src={activeImage}
-              alt={product.name}
+              alt={displayName}
               fill
               sizes="(max-width: 800px) 92vw, 50vw"
               priority
@@ -92,7 +98,9 @@ export function ProductPage({
               type="button"
               className={`gallery-heart ${saved ? "saved" : ""}`}
               onClick={() => toggleWishlist(product.slug)}
-              aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
+              aria-label={saved
+                ? tr("Remove from wishlist", "إزالة من المفضلة")
+                : tr("Add to wishlist", "إضافة إلى المفضلة")}
             >
               <Heart size={21} fill={saved ? "currentColor" : "none"} />
             </button>
@@ -101,34 +109,40 @@ export function ProductPage({
 
         <div className="product-buy-panel">
           <span className="product-brand">{product.brand}</span>
-          <h1>{product.name}</h1>
-          <p className="product-arabic-name">{product.arabicName}</p>
+          <h1>{displayName}</h1>
+          <p className="product-arabic-name">{secondaryName}</p>
           <div className="detail-rating">
             <span>
               <Star size={16} fill="currentColor" />
               <b>{product.rating}</b>
             </span>
-            <button type="button">{product.reviews} verified reviews</button>
-            <span className="sku">SKU ATE-{String(product.id).padStart(4, "0")}</span>
+            <button type="button">{tr(`${product.reviews} verified reviews`, `${product.reviews} تقييم موثّق`)}</button>
+            <span className="sku">{tr("SKU", "رمز المنتج")} ATE-{String(product.id).padStart(4, "0")}</span>
           </div>
           <Price price={product.price} oldPrice={product.oldPrice} size="large" />
           {product.oldPrice ? (
             <span className="saving-copy">
-              You save {formatPrice(product.oldPrice - product.price)}
+              {tr(
+                `You save ${formatPrice(product.oldPrice - product.price, "en-SA")}`,
+                `وفّرت ${formatPrice(product.oldPrice - product.price, "ar-SA")}`,
+              )}
             </span>
           ) : null}
           <div className="payment-callout">
             <CreditCard size={20} />
             <span>
-              <b>Split it into 4.</b> Pay {formatPrice(product.price / 4)} today with
-              no extra fees.
+              <b>{tr("Split it into 4.", "قسّمها على 4 دفعات.")}</b>{" "}
+              {tr(
+                `Pay ${formatPrice(product.price / 4, "en-SA")} today with no extra fees.`,
+                `ادفع ${formatPrice(product.price / 4, "ar-SA")} اليوم من دون رسوم إضافية.`,
+              )}
             </span>
             <span className="tamara-mark">tamara</span>
           </div>
 
           {product.options?.length ? (
             <div className="product-option-group">
-              <div className="option-title"><b>Choose option</b><span>{selectedOption}</span></div>
+              <div className="option-title"><b>{tr("Choose option", "اختر السعة")}</b><span>{catalogText(selectedOption, language)}</span></div>
               <div className="option-buttons">
                 {product.options.map((option) => (
                   <button
@@ -137,7 +151,7 @@ export function ProductPage({
                     onClick={() => setSelectedOption(option)}
                     key={option}
                   >
-                    {option}
+                    {catalogText(option, language)}
                   </button>
                 ))}
               </div>
@@ -145,7 +159,7 @@ export function ProductPage({
           ) : null}
 
           <div className="product-option-group">
-            <div className="option-title"><b>Color</b><span>Option {selectedColor + 1}</span></div>
+            <div className="option-title"><b>{tr("Color", "اللون")}</b><span>{tr(`Option ${selectedColor + 1}`, `الخيار ${selectedColor + 1}`)}</span></div>
             <div className="color-options">
               {product.colors.map((color, index) => (
                 <button
@@ -154,7 +168,7 @@ export function ProductPage({
                   style={{ "--swatch": color } as React.CSSProperties}
                   onClick={() => setSelectedColor(index)}
                   key={`${color}-${index}`}
-                  aria-label={`Select color ${index + 1}`}
+                  aria-label={tr(`Select color ${index + 1}`, `اختيار اللون ${index + 1}`)}
                 >
                   <span />
                 </button>
@@ -165,26 +179,26 @@ export function ProductPage({
           {product.age ? (
             <div className="age-safety-note">
               <ShieldCheck size={20} />
-              <span><b>Recommended for {product.age}</b>Safety guidance is shown in specifications.</span>
+              <span><b>{tr(`Recommended for ${product.age}`, `مناسب لعمر ${catalogText(product.age, language)}`)}</b>{tr("Safety guidance is shown in specifications.", "تظهر إرشادات السلامة في المواصفات.")}</span>
             </div>
           ) : null}
 
           <div className={`stock-line ${product.stock}`}>
             <CircleCheck size={17} />
             <span>
-              <b>{product.stock === "in-stock" ? "In stock" : "Only a few left"}</b>
-              {product.delivery}
+              <b>{product.stock === "in-stock" ? tr("In stock", "متوفر") : tr("Only a few left", "بقيت كمية محدودة")}</b>
+              {catalogText(product.delivery, language)}
             </span>
           </div>
 
           <div className="buy-actions">
             <div className="quantity-stepper">
-              <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label="Decrease quantity"><Minus size={16} /></button>
+              <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label={tr("Decrease quantity", "تقليل الكمية")}><Minus size={16} /></button>
               <span>{quantity}</span>
-              <button type="button" onClick={() => setQuantity((value) => value + 1)} aria-label="Increase quantity"><Plus size={16} /></button>
+              <button type="button" onClick={() => setQuantity((value) => value + 1)} aria-label={tr("Increase quantity", "زيادة الكمية")}><Plus size={16} /></button>
             </div>
             <button type="button" className="button button-primary main-add" onClick={() => addToCart(product.slug, quantity)}>
-              <ShoppingBag size={19} /> Add to cart
+              <ShoppingBag size={19} /> {tr("Add to cart", "أضف إلى السلة")}
             </button>
           </div>
           <button
@@ -193,42 +207,42 @@ export function ProductPage({
             onClick={() => toggleCompare(product.slug)}
           >
             <BarChart3 size={17} />
-            {comparing ? "Added to comparison" : "Compare this product"}
+            {comparing ? tr("Added to comparison", "مضاف إلى المقارنة") : tr("Compare this product", "قارن هذا المنتج")}
           </button>
 
           <div className="fulfilment-options">
             <button type="button">
               <Truck size={22} />
-              <span><b>Delivery</b><small>Tomorrow, free</small></span>
+              <span><b>{tr("Delivery", "التوصيل")}</b><small>{tr("Tomorrow, free", "غدًا، مجانًا")}</small></span>
               <ChevronDown size={16} />
             </button>
             <button type="button">
               <Store size={22} />
-              <span><b>Collect in store</b><small>Ready in about 2 hours</small></span>
+              <span><b>{tr("Collect in store", "الاستلام من المتجر")}</b><small>{tr("Ready in about 2 hours", "جاهز خلال ساعتين تقريبًا")}</small></span>
               <ChevronDown size={16} />
             </button>
           </div>
           <button type="button" className="location-check">
-            <MapPin size={16} /> Checking availability for Riyadh <b>Change</b>
+            <MapPin size={16} /> {tr("Checking availability for Riyadh", "التحقق من التوفر في الرياض")} <b>{tr("Change", "تغيير")}</b>
           </button>
         </div>
       </section>
 
       <section className="product-info shell section">
         <div className="product-highlights">
-          <span className="eyebrow">Why you’ll love it</span>
-          <h2>Built for the moments that matter.</h2>
+          <span className="eyebrow">{tr("Why you’ll love it", "لماذا ستحبه")}</span>
+          <h2>{tr("Built for the moments that matter.", "صُمم للحظات التي تهمك.")}</h2>
           <ul>
             {product.highlights.map((highlight) => (
-              <li key={highlight}><CircleCheck size={18} />{highlight}</li>
+              <li key={highlight}><CircleCheck size={18} />{catalogText(highlight, language)}</li>
             ))}
           </ul>
         </div>
         <div className="spec-table-wrap">
-          <h2>Key specifications</h2>
+          <h2>{tr("Key specifications", "المواصفات الرئيسية")}</h2>
           <dl className="spec-table">
             {Object.entries(product.specs).map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              <div key={label}><dt>{catalogText(label, language)}</dt><dd>{catalogText(value, language)}</dd></div>
             ))}
           </dl>
         </div>
@@ -236,10 +250,10 @@ export function ProductPage({
 
       <section className="product-accordion shell">
         {[
-          ["delivery", "Delivery & collection", Truck, "Free delivery on this item. Riyadh same-day eligibility is confirmed at checkout."],
-          ["returns", "Returns", RotateCcw, "Return unopened products within 14 days. Faulty products are covered by our care team."],
-          ["warranty", "Warranty", ShieldCheck, "This product includes the warranty period shown in the specifications above."],
-          ["box", "What’s in the box", PackageCheck, `One ${product.name}, standard accessories and quick-start information.`],
+          ["delivery", tr("Delivery & collection", "التوصيل والاستلام"), Truck, tr("Free delivery on this item. Riyadh same-day eligibility is confirmed at checkout.", "توصيل هذا المنتج مجاني، ويُؤكد توفر التوصيل في اليوم نفسه داخل الرياض عند الدفع.")],
+          ["returns", tr("Returns", "الإرجاع"), RotateCcw, tr("Return unopened products within 14 days. Faulty products are covered by our care team.", "يمكن إرجاع المنتجات غير المفتوحة خلال 14 يومًا، ويتولى فريق العناية المنتجات المعيبة.")],
+          ["warranty", tr("Warranty", "الضمان"), ShieldCheck, tr("This product includes the warranty period shown in the specifications above.", "يشمل هذا المنتج مدة الضمان الموضحة في المواصفات أعلاه.")],
+          ["box", tr("What’s in the box", "محتويات الصندوق"), PackageCheck, tr(`One ${product.name}, standard accessories and quick-start information.`, `قطعة واحدة من ${product.arabicName} مع الإكسسوارات الأساسية ودليل البدء السريع.`)],
         ].map(([key, title, Icon, copy]) => {
           const ItemIcon = Icon as typeof Truck;
           return (
@@ -256,18 +270,18 @@ export function ProductPage({
 
       <section className="section shell">
         <SectionHeading
-          eyebrow="Keep exploring"
-          title="You may also like"
-          copy="More favorites from the same department."
+          eyebrow={tr("Keep exploring", "واصل الاستكشاف")}
+          title={tr("You may also like", "قد يعجبك أيضًا")}
+          copy={tr("More favorites from the same department.", "مزيد من المنتجات المفضلة في القسم نفسه.")}
           href={`/category/${product.category}`}
         />
         <ProductRail products={related} />
       </section>
 
       <div className="mobile-buy-bar">
-        <div><Price price={product.price} /><small>{product.stock === "in-stock" ? "In stock" : "Low stock"}</small></div>
+        <div><Price price={product.price} /><small>{product.stock === "in-stock" ? tr("In stock", "متوفر") : tr("Low stock", "كمية محدودة")}</small></div>
         <button type="button" className="button button-primary" onClick={() => addToCart(product.slug, quantity)}>
-          <ShoppingBag size={18} /> Add to cart
+          <ShoppingBag size={18} /> {tr("Add to cart", "أضف إلى السلة")}
         </button>
       </div>
     </main>

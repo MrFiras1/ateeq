@@ -29,39 +29,49 @@ import {
   products,
 } from "@/lib/catalog";
 import { ProductRail, SectionHeading } from "@/components/store-ui";
+import { useStore } from "@/components/store-provider";
 
 const categoryTiles = [
-  { label: "Smartphones", href: "/category/mobiles", icon: Smartphone, tone: "blue" },
-  { label: "Laptops", href: "/category/electronics", icon: Laptop, tone: "mint" },
-  { label: "Audio", href: "/search?q=audio", icon: Headphones, tone: "orange" },
-  { label: "Wearables", href: "/search?q=wearables", icon: Watch, tone: "lavender" },
-  { label: "Gaming", href: "/search?q=gaming", icon: Gamepad2, tone: "navy" },
-  { label: "Building sets", href: "/search?q=building", icon: Blocks, tone: "yellow" },
-  { label: "Early years", href: "/search?q=early", icon: Baby, tone: "pink" },
-  { label: "Outdoor play", href: "/search?q=outdoor", icon: Bike, tone: "green" },
+  { label: "Smartphones", labelAr: "الهواتف الذكية", href: "/category/mobiles", icon: Smartphone, tone: "blue" },
+  { label: "Laptops", labelAr: "أجهزة اللابتوب", href: "/category/electronics", icon: Laptop, tone: "mint" },
+  { label: "Audio", labelAr: "الصوتيات", href: "/search?q=audio", icon: Headphones, tone: "orange" },
+  { label: "Wearables", labelAr: "الأجهزة القابلة للارتداء", href: "/search?q=wearables", icon: Watch, tone: "lavender" },
+  { label: "Gaming", labelAr: "الألعاب الإلكترونية", href: "/search?q=gaming", icon: Gamepad2, tone: "navy" },
+  { label: "Building sets", labelAr: "مجموعات التركيب", href: "/search?q=building", icon: Blocks, tone: "yellow" },
+  { label: "Early years", labelAr: "السنوات الأولى", href: "/search?q=early", icon: Baby, tone: "pink" },
+  { label: "Outdoor play", labelAr: "ألعاب الهواء الطلق", href: "/search?q=outdoor", icon: Bike, tone: "green" },
 ];
 
 const needCards = [
   {
     eyebrow: "Smart value",
+    eyebrowAr: "قيمة ذكية",
     title: "Brilliant picks under SAR 500",
+    titleAr: "اختيارات رائعة بأقل من 500 ر.س",
     copy: "Speakers, instant cameras and gifts that feel bigger than the budget.",
+    copyAr: "مكبرات صوت وكاميرات فورية وهدايا تتجاوز قيمتها ميزانيتك.",
     href: "/search?q=under-500",
     image: products[8].image,
     tone: "sky",
   },
   {
     eyebrow: "Family ready",
+    eyebrowAr: "مناسب للعائلة",
     title: "Tech for every shared moment",
+    titleAr: "تقنية لكل لحظة تجمعكم",
     copy: "Easy setups for movie nights, study time and keeping in touch.",
+    copyAr: "إعدادات سهلة لليالي الأفلام ووقت الدراسة والبقاء على تواصل.",
     href: "/category/electronics",
     image: products[5].image,
     tone: "sand",
   },
   {
     eyebrow: "Learn through play",
+    eyebrowAr: "تعلّم باللعب",
     title: "Curious minds start here",
+    titleAr: "هنا تبدأ العقول الفضولية",
     copy: "Age-clear STEM, building and make-believe favorites.",
+    copyAr: "ألعاب علوم وتركيب وتخيّل مع إرشادات عمرية واضحة.",
     href: "/category/toys",
     image: products[10].image,
     tone: "peach",
@@ -69,44 +79,48 @@ const needCards = [
 ];
 
 function DealWindow() {
+  const { tr } = useStore();
   return (
     <div className="deal-window">
       <Sparkles size={20} />
-      <span><small>Weekend edit</small><b>Prices marked clearly</b></span>
+      <span><small>{tr("Weekend edit", "مختارات نهاية الأسبوع")}</small><b>{tr("Prices marked clearly", "أسعار واضحة")}</b></span>
     </div>
   );
 }
 
 export function HomePage() {
+  const { tr } = useStore();
   return (
     <main>
       <section className="home-hero shell reveal">
         <div className="hero-copy">
-          <span className="eyebrow eyebrow-light">Tech for life. Play for joy.</span>
-          <h1>Everything your family is excited about.</h1>
+          <span className="eyebrow eyebrow-light">{tr("Tech for life. Play for joy.", "تقنية للحياة. ولعب للفرح.")}</span>
+          <h1>{tr("Everything your family is excited about.", "كل ما تتحمس له عائلتك.")}</h1>
           <p>
-            Genuine mobiles, electronics and toys—with local service and clear
-            delivery promises from a store you can talk to.
+            {tr(
+              "Genuine mobiles, electronics and toys—with local service and clear delivery promises from a store you can talk to.",
+              "جوالات وإلكترونيات وألعاب أصلية، بخدمة محلية ومواعيد توصيل واضحة من متجر قريب منك.",
+            )}
           </p>
           <div className="hero-actions">
             <Link href="/category/mobiles" className="button button-light">
-              Shop new tech <ArrowRight size={18} />
+              {tr("Shop new tech", "تسوّق أحدث التقنيات")} <ArrowRight size={18} />
             </Link>
             <Link href="/category/toys" className="button button-ghost-light">
-              Find a great toy
+              {tr("Find a great toy", "اعثر على لعبة رائعة")}
             </Link>
           </div>
           <div className="hero-proof">
-            <span><BadgeCheck size={17} /> 100% genuine</span>
-            <span><Truck size={17} /> Same-day in Riyadh</span>
+            <span><BadgeCheck size={17} /> {tr("100% genuine", "أصلية 100٪")}</span>
+            <span><Truck size={17} /> {tr("Same-day in Riyadh", "في اليوم نفسه داخل الرياض")}</span>
           </div>
         </div>
         <div className="hero-visual">
           <div className="hero-product hero-product-main">
-            <span>Latest arrival</span>
+            <span>{tr("Latest arrival", "أحدث منتج")}</span>
             <Image
               src={products[1].image}
-              alt="Featured smartphone"
+              alt={tr("Featured smartphone", "جوال مميز")}
               fill
               sizes="(max-width: 800px) 78vw, 520px"
               priority
@@ -114,29 +128,29 @@ export function HomePage() {
           </div>
           <Link href="/product/lego-classic-creative-box" className="hero-mini-card hero-mini-toy">
             <Blocks size={24} />
-            <span><small>Creative pick</small><b>790-piece LEGO box</b></span>
+            <span><small>{tr("Creative pick", "اختيار إبداعي")}</small><b>{tr("790-piece LEGO box", "صندوق ليغو من 790 قطعة")}</b></span>
           </Link>
           <Link href="/product/sony-wh-1000xm5" className="hero-mini-card hero-mini-audio">
             <Headphones size={24} />
-            <span><small>Quiet, upgraded</small><b>Sony XM5</b></span>
+            <span><small>{tr("Quiet, upgraded", "هدوء بتجربة أفضل")}</small><b>{tr("Sony XM5", "سوني XM5")}</b></span>
           </Link>
         </div>
       </section>
 
       <section className="trust-strip">
         <div className="shell trust-grid">
-          <span><PackageCheck size={21} /><b>Free delivery</b><small>over SAR 200</small></span>
-          <span><RotateCcw size={21} /><b>Easy returns</b><small>within 14 days</small></span>
-          <span><ShieldCheck size={21} /><b>Local warranty</b><small>help when you need it</small></span>
-          <span><Box size={21} /><b>Click & collect</b><small>from our Riyadh store</small></span>
+          <span><PackageCheck size={21} /><b>{tr("Free delivery", "توصيل مجاني")}</b><small>{tr("over SAR 200", "فوق 200 ر.س")}</small></span>
+          <span><RotateCcw size={21} /><b>{tr("Easy returns", "إرجاع سهل")}</b><small>{tr("within 14 days", "خلال 14 يومًا")}</small></span>
+          <span><ShieldCheck size={21} /><b>{tr("Local warranty", "ضمان محلي")}</b><small>{tr("help when you need it", "دعم وقتما تحتاج")}</small></span>
+          <span><Box size={21} /><b>{tr("Click & collect", "اطلب واستلم")}</b><small>{tr("from our Riyadh store", "من متجرنا في الرياض")}</small></span>
         </div>
       </section>
 
       <section className="section shell">
         <SectionHeading
-          eyebrow="Start exploring"
-          title="What are you shopping for?"
-          copy="Jump straight to the things your family needs today."
+          eyebrow={tr("Start exploring", "ابدأ الاستكشاف")}
+          title={tr("What are you shopping for?", "عمّ تبحث اليوم؟")}
+          copy={tr("Jump straight to the things your family needs today.", "انتقل مباشرةً إلى ما تحتاجه عائلتك اليوم.")}
         />
         <div className="category-scroller">
           {categoryTiles.map((item) => {
@@ -144,8 +158,8 @@ export function HomePage() {
             return (
               <Link href={item.href} className={`category-tile tone-${item.tone}`} key={item.label}>
                 <span><Icon size={28} strokeWidth={1.8} /></span>
-                <b>{item.label}</b>
-                <small>Explore <ArrowRight size={13} /></small>
+                <b>{tr(item.label, item.labelAr)}</b>
+                <small>{tr("Explore", "استكشف")} <ArrowRight size={13} /></small>
               </Link>
             );
           })}
@@ -154,9 +168,9 @@ export function HomePage() {
 
       <section className="section shell">
         <SectionHeading
-          eyebrow="Most wanted"
-          title="Customer favorites"
-          copy="The products getting the most love this week."
+          eyebrow={tr("Most wanted", "الأكثر طلبًا")}
+          title={tr("Customer favorites", "مفضلات العملاء")}
+          copy={tr("The products getting the most love this week.", "المنتجات التي نالت أكبر إعجاب هذا الأسبوع.")}
           href="/search?q=featured"
         />
         <ProductRail products={featuredProducts.slice(0, 6)} />
@@ -166,33 +180,33 @@ export function HomePage() {
         <div className="shell">
           <div className="deal-head">
             <div>
-              <span className="eyebrow eyebrow-light">Today only</span>
-              <h2>Clear savings. Zero guesswork.</h2>
-              <p>Every deal shows the old price and exactly what you save.</p>
+              <span className="eyebrow eyebrow-light">{tr("Today only", "اليوم فقط")}</span>
+              <h2>{tr("Clear savings. Zero guesswork.", "توفير واضح بلا تخمين.")}</h2>
+              <p>{tr("Every deal shows the old price and exactly what you save.", "يعرض كل عرض السعر السابق وقيمة التوفير بدقة.")}</p>
             </div>
             <DealWindow />
           </div>
           <ProductRail products={dealProducts.slice(0, 5)} />
           <Link href="/offers" className="button button-light deal-view-all">
-            View all offers <ArrowRight size={18} />
+            {tr("View all offers", "عرض جميع العروض")} <ArrowRight size={18} />
           </Link>
         </div>
       </section>
 
       <section className="section shell">
         <SectionHeading
-          eyebrow="Shop your way"
-          title="Made for real life"
-          copy="A few easier routes into a big catalog."
+          eyebrow={tr("Shop your way", "تسوّق بطريقتك")}
+          title={tr("Made for real life", "مختارات تناسب يومك")}
+          copy={tr("A few easier routes into a big catalog.", "مسارات أسهل لاستكشاف تشكيلة كبيرة.")}
         />
         <div className="need-grid">
           {needCards.map((card) => (
             <Link href={card.href} className={`need-card need-${card.tone}`} key={card.title}>
               <div>
-                <span className="eyebrow">{card.eyebrow}</span>
-                <h3>{card.title}</h3>
-                <p>{card.copy}</p>
-                <b>Shop the edit <ArrowRight size={16} /></b>
+                <span className="eyebrow">{tr(card.eyebrow, card.eyebrowAr)}</span>
+                <h3>{tr(card.title, card.titleAr)}</h3>
+                <p>{tr(card.copy, card.copyAr)}</p>
+                <b>{tr("Shop the edit", "تسوّق المختارات")} <ArrowRight size={16} /></b>
               </div>
               <div className="need-image">
                 <Image src={card.image} alt="" fill sizes="(max-width: 700px) 42vw, 260px" />
@@ -204,9 +218,9 @@ export function HomePage() {
 
       <section className="section shell">
         <SectionHeading
-          eyebrow="Just landed"
-          title="Fresh from the boxes"
-          copy="New arrivals selected for better days at home and on the go."
+          eyebrow={tr("Just landed", "وصل حديثًا")}
+          title={tr("Fresh from the boxes", "جديد من الصندوق")}
+          copy={tr("New arrivals selected for better days at home and on the go.", "وصل حديثًا ما يجعل أيامك أفضل في المنزل وخارجه.")}
           href="/search?q=new"
         />
         <ProductRail products={newProducts} />
@@ -214,25 +228,25 @@ export function HomePage() {
 
       <section className="age-finder shell">
         <div className="age-copy">
-          <span className="eyebrow eyebrow-light">A better birthday starts here</span>
-          <h2>Find the right toy without the guesswork.</h2>
-          <p>Shop by age, interest or play style—every product includes clear safety guidance.</p>
+          <span className="eyebrow eyebrow-light">{tr("A better birthday starts here", "عيد ميلاد أجمل يبدأ هنا")}</span>
+          <h2>{tr("Find the right toy without the guesswork.", "اعثر على اللعبة المناسبة بسهولة.")}</h2>
+          <p>{tr("Shop by age, interest or play style—every product includes clear safety guidance.", "تسوّق حسب العمر أو الاهتمام أو أسلوب اللعب، مع إرشادات سلامة واضحة لكل منتج.")}</p>
           <Link href="/category/toys" className="button button-light">
-            Open the toy finder <Sparkles size={17} />
+            {tr("Open the toy finder", "افتح دليل الألعاب")} <Sparkles size={17} />
           </Link>
         </div>
         <div className="age-options">
           {[
-            ["0–2", "First discoveries", Baby],
-            ["3–5", "Imagine & create", Gift],
-            ["6–8", "Build new skills", BookOpenCheck],
-            ["9+", "Bigger challenges", Gamepad2],
-          ].map(([age, label, Icon]) => {
+            ["0–2", "First discoveries", "الاكتشافات الأولى", Baby],
+            ["3–5", "Imagine & create", "تخيّل وابتكر", Gift],
+            ["6–8", "Build new skills", "نمِّ مهارات جديدة", BookOpenCheck],
+            ["9+", "Bigger challenges", "تحديات أكبر", Gamepad2],
+          ].map(([age, label, labelAr, Icon]) => {
             const AgeIcon = Icon as typeof Baby;
             return (
               <Link href={`/search?q=age-${age}`} key={String(age)}>
                 <AgeIcon size={22} />
-                <span><b>{String(age)} yrs</b><small>{String(label)}</small></span>
+                <span><b>{tr(`${String(age)} yrs`, `${String(age)} سنوات`)}</b><small>{tr(String(label), String(labelAr))}</small></span>
                 <ArrowRight size={16} />
               </Link>
             );

@@ -21,8 +21,35 @@ import {
 } from "@/lib/catalog";
 import { ProductCard, Breadcrumbs } from "@/components/store-ui";
 import { useStore } from "@/components/store-provider";
+import { catalogText } from "@/lib/i18n";
 
 type SortKey = "featured" | "price-low" | "price-high" | "rating";
+
+const categoryCopy: Record<CategorySlug, { eyebrow: string; description: string }> = {
+  mobiles: {
+    eyebrow: "ابقَ على اتصال",
+    description: "هواتف رائدة وخيارات يومية وساعات ذكية وإكسسوارات، مع تفاصيل واضحة للضمان والتوصيل.",
+  },
+  electronics: {
+    eyebrow: "تقنية تناسب يومك",
+    description: "مختارات للصوت والألعاب والكمبيوتر والمنزل الذكي، للعمل والترفيه وكل ما بينهما.",
+  },
+  toys: {
+    eyebrow: "مرح كبير في لحظات صغيرة",
+    description: "ألعاب إبداعية وتعليمية وحركية مرتبة حسب العمر لتجد الهدية المناسبة بسهولة.",
+  },
+};
+
+function priceBandLabel(band: string, language: "en" | "ar") {
+  if (language === "en") return band;
+  const labels: Record<string, string> = {
+    "All prices": "كل الأسعار",
+    "Under SAR 500": "أقل من 500 ر.س",
+    "SAR 500–1,999": "من 500 إلى 1,999 ر.س",
+    "SAR 2,000+": "2,000 ر.س فأكثر",
+  };
+  return labels[band] ?? band;
+}
 
 export function CatalogPage({
   category,
@@ -32,7 +59,7 @@ export function CatalogPage({
   products: Product[];
 }) {
   const detail = categoryDetails[category];
-  const { compare } = useStore();
+  const { compare, language, tr } = useStore();
   const [sort, setSort] = useState<SortKey>("featured");
   const [subcategory, setSubcategory] = useState<string>("All");
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
@@ -84,7 +111,7 @@ export function CatalogPage({
   const filters = (
     <>
       <div className="filter-section">
-        <h3>Category</h3>
+        <h3>{tr("Category", "الفئة")}</h3>
         <div className="filter-radio-list">
           {subcategories.map((item) => (
             <button
@@ -94,13 +121,13 @@ export function CatalogPage({
               key={item}
             >
               <span className="radio-dot">{subcategory === item ? <i /> : null}</span>
-              {item}
+              {item === "All" ? tr("All", "الكل") : catalogText(item, language)}
             </button>
           ))}
         </div>
       </div>
       <div className="filter-section">
-        <h3>Brand</h3>
+        <h3>{tr("Brand", "العلامة التجارية")}</h3>
         <div className="filter-check-list">
           {brands.map((brand) => (
             <button
@@ -118,7 +145,7 @@ export function CatalogPage({
         </div>
       </div>
       <div className="filter-section">
-        <h3>Price</h3>
+        <h3>{tr("Price", "السعر")}</h3>
         <div className="filter-radio-list">
           {["All prices", "Under SAR 500", "SAR 500–1,999", "SAR 2,000+"].map(
             (band) => (
@@ -129,7 +156,7 @@ export function CatalogPage({
                 key={band}
               >
                 <span className="radio-dot">{priceBand === band ? <i /> : null}</span>
-                {band}
+                {priceBandLabel(band, language)}
               </button>
             ),
           )}
@@ -141,16 +168,16 @@ export function CatalogPage({
   return (
     <main>
       <div className="shell">
-        <Breadcrumbs items={[{ label: detail.name }]} />
+        <Breadcrumbs items={[{ label: tr(detail.name, detail.arabicName) }]} />
       </div>
       <section className={`catalog-hero catalog-${detail.color}`}>
         <div className="shell catalog-hero-inner">
           <div>
-            <span className="eyebrow eyebrow-light">{detail.eyebrow}</span>
-            <h1>{detail.name}</h1>
-            <p>{detail.description}</p>
+            <span className="eyebrow eyebrow-light">{tr(detail.eyebrow, categoryCopy[category].eyebrow)}</span>
+            <h1>{tr(detail.name, detail.arabicName)}</h1>
+            <p>{tr(detail.description, categoryCopy[category].description)}</p>
           </div>
-          <span className="catalog-arabic">{detail.arabicName}</span>
+          <span className="catalog-arabic">{tr(detail.arabicName, detail.name)}</span>
         </div>
       </section>
 
@@ -163,7 +190,7 @@ export function CatalogPage({
             className={subcategory === item ? "active" : ""}
           >
             <span>{item.slice(0, 2).toUpperCase()}</span>
-            <b>{item}</b>
+            <b>{catalogText(item, language)}</b>
           </button>
         ))}
       </div>
@@ -171,8 +198,8 @@ export function CatalogPage({
       <section className="catalog-layout shell section-small">
         <aside className="desktop-filters">
           <div className="filter-title">
-            <span><SlidersHorizontal size={18} /> Filters</span>
-            <button type="button" onClick={clearFilters}>Clear</button>
+            <span><SlidersHorizontal size={18} /> {tr("Filters", "عوامل التصفية")}</span>
+            <button type="button" onClick={clearFilters}>{tr("Clear", "مسح")}</button>
           </div>
           {filters}
         </aside>
@@ -180,8 +207,10 @@ export function CatalogPage({
         <div className="catalog-results">
           <div className="catalog-toolbar">
             <div>
-              <h2>{subcategory === "All" ? `All ${detail.name}` : subcategory}</h2>
-              <p>{filtered.length} products</p>
+              <h2>{subcategory === "All"
+                ? tr(`All ${detail.name}`, `كل ${detail.arabicName}`)
+                : catalogText(subcategory, language)}</h2>
+              <p>{tr(`${filtered.length} products`, `${filtered.length} منتج`)}</p>
             </div>
             <div className="toolbar-actions">
               <button
@@ -189,15 +218,15 @@ export function CatalogPage({
                 className="mobile-filter-button"
                 onClick={() => setFilterOpen(true)}
               >
-                <Filter size={17} /> Filter
+                <Filter size={17} /> {tr("Filter", "تصفية")}
               </button>
               <label className="sort-select">
-                <span className="sr-only">Sort products</span>
+                <span className="sr-only">{tr("Sort products", "ترتيب المنتجات")}</span>
                 <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
-                  <option value="featured">Featured</option>
-                  <option value="price-low">Price: low to high</option>
-                  <option value="price-high">Price: high to low</option>
-                  <option value="rating">Top rated</option>
+                  <option value="featured">{tr("Featured", "المميزة")}</option>
+                  <option value="price-low">{tr("Price: low to high", "السعر: من الأقل إلى الأعلى")}</option>
+                  <option value="price-high">{tr("Price: high to low", "السعر: من الأعلى إلى الأقل")}</option>
+                  <option value="rating">{tr("Top rated", "الأعلى تقييمًا")}</option>
                 </select>
                 <ChevronDown size={15} />
               </label>
@@ -206,7 +235,7 @@ export function CatalogPage({
                   type="button"
                   className={!compact ? "active" : ""}
                   onClick={() => setCompact(false)}
-                  aria-label="Comfortable grid"
+                  aria-label={tr("Comfortable grid", "شبكة عرض مريحة")}
                 >
                   <Grid2X2 size={17} />
                 </button>
@@ -214,7 +243,7 @@ export function CatalogPage({
                   type="button"
                   className={compact ? "active" : ""}
                   onClick={() => setCompact(true)}
-                  aria-label="Compact grid"
+                  aria-label={tr("Compact grid", "شبكة عرض مختصرة")}
                 >
                   <List size={18} />
                 </button>
@@ -226,7 +255,7 @@ export function CatalogPage({
             <div className="active-filters">
               {subcategory !== "All" ? (
                 <button type="button" onClick={() => setSubcategory("All")}>
-                  {subcategory} <X size={13} />
+                  {catalogText(subcategory, language)} <X size={13} />
                 </button>
               ) : null}
               {selectedBrands.map((brand) => (
@@ -236,7 +265,7 @@ export function CatalogPage({
               ))}
               {priceBand !== "All prices" ? (
                 <button type="button" onClick={() => setPriceBand("All prices")}>
-                  {priceBand} <X size={13} />
+                  {priceBandLabel(priceBand, language)} <X size={13} />
                 </button>
               ) : null}
             </div>
@@ -256,10 +285,10 @@ export function CatalogPage({
           ) : (
             <div className="inline-empty">
               <Sparkles size={30} />
-              <h3>No exact matches</h3>
-              <p>Try removing a filter to see more of the collection.</p>
+              <h3>{tr("No exact matches", "لا توجد نتائج مطابقة")}</h3>
+              <p>{tr("Try removing a filter to see more of the collection.", "جرّب إزالة أحد عوامل التصفية لرؤية مزيد من المنتجات.")}</p>
               <button className="button button-primary" type="button" onClick={clearFilters}>
-                Clear filters
+                {tr("Clear filters", "مسح عوامل التصفية")}
               </button>
             </div>
           )}
@@ -269,21 +298,21 @@ export function CatalogPage({
       <div className={`filter-drawer-backdrop ${filterOpen ? "open" : ""}`} onClick={() => setFilterOpen(false)} />
       <aside className={`filter-drawer ${filterOpen ? "open" : ""}`} aria-hidden={!filterOpen}>
         <div className="filter-drawer-head">
-          <div><b>Filters</b><span>{filtered.length} products</span></div>
-          <button type="button" onClick={() => setFilterOpen(false)} aria-label="Close filters"><X size={21} /></button>
+          <div><b>{tr("Filters", "عوامل التصفية")}</b><span>{tr(`${filtered.length} products`, `${filtered.length} منتج`)}</span></div>
+          <button type="button" onClick={() => setFilterOpen(false)} aria-label={tr("Close filters", "إغلاق عوامل التصفية")}><X size={21} /></button>
         </div>
         <div className="filter-drawer-body">{filters}</div>
         <div className="filter-drawer-actions">
-          <button type="button" className="button button-secondary" onClick={clearFilters}>Clear</button>
+          <button type="button" className="button button-secondary" onClick={clearFilters}>{tr("Clear", "مسح")}</button>
           <button type="button" className="button button-primary" onClick={() => setFilterOpen(false)}>
-            Show {filtered.length} products
+            {tr(`Show ${filtered.length} products`, `عرض ${filtered.length} منتج`)}
           </button>
         </div>
       </aside>
 
       {compare.length ? (
         <Link href="/compare" className="compare-float">
-          <BarChart3 size={18} /> Compare {compare.length}
+          <BarChart3 size={18} /> {tr(`Compare ${compare.length}`, `مقارنة ${compare.length}`)}
           <ArrowRight size={16} />
         </Link>
       ) : null}

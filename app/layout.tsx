@@ -41,12 +41,21 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#075bb8", colorScheme: "light" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#075bb8" },
+    { media: "(prefers-color-scheme: dark)", color: "#081321" },
+  ],
+  colorScheme: "light dark",
+};
+
+const themeBootScript = `try{const key="ateeq-demo-store";const saved=JSON.parse(localStorage.getItem(key)||"{}");const theme=saved.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;if(saved.language){document.documentElement.lang=saved.language;document.documentElement.dir=saved.language==="ar"?"rtl":"ltr"}}catch{}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
+    <html lang="en" dir="ltr" data-theme="light" suppressHydrationWarning>
       <body className={`${geist.variable} ${notoArabic.variable}`}>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <StoreProvider>
           <SiteHeader />
           <div className="site-content">{children}</div>

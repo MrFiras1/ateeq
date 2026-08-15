@@ -18,6 +18,8 @@ The repository now contains a complete, navigable storefront demo rather than a 
 - Sixteen demo products across mobiles, electronics, and toys, plus statically generated product-detail pages with image selection, variants, swatches, age/safety notes, fulfillment choices, installment presentation, specifications, related products, wishlist, compare, and sticky mobile add-to-cart controls.
 - Search, offers, brands, wishlist, cart, three-product comparison, three-step checkout, order confirmation, order tracking, account demonstration, help/FAQ, About, policy, loading, and not-found experiences.
 - Browser-local cart, quantity, wishlist, comparison, language-direction, and toast state. Demo state persists with `localStorage`; no account, payment, or personal checkout data is transmitted.
+- Persistent light/dark appearance with system-preference fallback, a pre-paint theme initializer, accessible controls in the header and mobile drawer, and dark tokens for every store, form, shopping, support, and policy surface.
+- Complete English/Arabic storefront copy across the global shell, home, catalog, product data, search, cart, wishlist, compare, checkout, account, support, tracking, About, policies, error states, notifications, form labels, and assistive text. Arabic mode applies RTL layout, Arabic typography, localized product/specification text, localized Saudi Riyal formatting, mirrored directional icons, and saved language preference.
 - Optimized `next/image` usage with a restricted Unsplash host pattern, locally extracted Ateeq logo asset, responsive image sizes, SEO metadata, and real web-sourced photography throughout, including the social preview.
 
 ### Demo route map
